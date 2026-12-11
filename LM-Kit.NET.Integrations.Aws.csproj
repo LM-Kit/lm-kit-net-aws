@@ -11,6 +11,13 @@
 		<Configurations>Debug;Release</Configurations>
 		<!-- Signing intentionally off until the organization key is wired in for release. -->
 		<SignAssembly>False</SignAssembly>
+
+		<PkcsVersion>11.0.1</PkcsVersion>
+		<PkcsVersion Condition="'$(TargetFramework)' == 'net8.0' or '$(TargetFramework)' == 'net9.0'">10.0.16</PkcsVersion>
+
+		<!-- AWS SDK 4.1 depends on System.IO.Hashing 11, which requires .NET 10 or later on modern .NET. -->
+		<BedrockRuntimeVersion>4.1.1.4</BedrockRuntimeVersion>
+		<BedrockRuntimeVersion Condition="'$(TargetFramework)' == 'netstandard2.0' or '$(TargetFramework)' == 'net8.0' or '$(TargetFramework)' == 'net9.0'">4.0.101.18</BedrockRuntimeVersion>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
@@ -20,10 +27,15 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="AWSSDK.BedrockRuntime" Version="4.0.*" />
-		<PackageReference Include="LM-Kit.NET" Version="2026.8.6" />
+		<PackageReference Include="AWSSDK.BedrockRuntime" Version="$(BedrockRuntimeVersion)" />
+		<PackageReference Include="LM-Kit.NET" Version="2026.12.1" />
 		<!-- Pinned to a patched release: the transitive floor through LM-Kit.NET's S/MIME
 		     dependency carries known vulnerabilities. -->
-		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="$(PkcsVersion)" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+		<!-- The published LM-Kit.NET 2026.12.1 package still depends on 11.0.0 for .NET Standard. -->
+		<PackageReference Include="System.Text.Json" Version="11.0.1" />
 	</ItemGroup>
 </Project>

@@ -11,6 +11,10 @@
 		<Configurations>Debug;Release</Configurations>
 		<!-- Signing intentionally off until the organization key is wired in for release. -->
 		<SignAssembly>False</SignAssembly>
+
+		<!-- AWS SDK 4.1 depends on System.IO.Hashing 11, which requires .NET 10 or later on modern .NET. -->
+		<BedrockRuntimeVersion>4.1.1.4</BedrockRuntimeVersion>
+		<BedrockRuntimeVersion Condition="'$(TargetFramework)' == 'netstandard2.0' or '$(TargetFramework)' == 'net8.0' or '$(TargetFramework)' == 'net9.0'">4.0.101.18</BedrockRuntimeVersion>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
@@ -18,10 +22,8 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="AWSSDK.BedrockRuntime" Version="4.0.*" />
+		<PackageReference Include="AWSSDK.BedrockRuntime" Version="$(BedrockRuntimeVersion)" />
 	</ItemGroup>
-
-	<!-- System.Text.Json flows transitively from LM-Kit.NET (10.0.10) on all frameworks. -->
 
 	<ItemGroup>
 		<ProjectReference Include="..\LM-Kit.NET\LM-Kit.NET.csproj" />
